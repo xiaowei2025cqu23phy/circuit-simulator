@@ -131,3 +131,24 @@ test('导入数据中的特殊 ID 仅作为字符串键使用', () => {
   close(eng.lastMeasured.i, 0.003)
   close(readProbe(eng, 'constructor').v, 3)
 })
+
+test('连续 500 周期的方波与脉冲在精确边界换相，边界前一个采样点不提前换相', () => {
+  const square = { waveType: 'SQUARE', value: 3, freq: 100, duty: 50 }
+  const pulse = { waveType: 'PULSE', v1: -1, v2: 4, tr: 1e-8, per: 0.002 }
+  for (let k = 1; k <= 500; k++) {
+    assert.equal(getSourceValue(square, k * 0.01), 3)
+    assert.equal(getSourceValue(square, k * 0.01 - 1e-9), -3)
+    assert.equal(getSourceValue(square, (k + 0.5) * 0.01), -3)
+    assert.equal(getSourceValue(square, (k + 0.5) * 0.01 - 1e-9), 3)
+    assert.equal(getSourceValue(pulse, k * 0.002), -1)
+  }
+})
+
+test('定时开关闭合区间两端在步长舍入误差以内仍按闭区间处理', () => {
+  const sw = { type: 'switch', id: 'sw', control: 'time', timeOn: 0.01499, timeOff: 0.015, p1: cp, p2: out }
+  const eng = compileCircuit([ground, sw, excitation, load], 1e-5)
+  for (let i = 0; i <= 1501; i++) {
+    stepEngine(eng)
+    assert.equal(eng.switchStates.sw, i === 1499 || i === 1500)
+  }
+})

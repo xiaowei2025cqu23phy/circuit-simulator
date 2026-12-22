@@ -1,6 +1,6 @@
 import { factorLU, solveLU, zeros } from './linear.ts'
 import { checkConnectivity, type Connected, type Netlist } from './netlist.ts'
-import { getSourceValue } from './sources.ts'
+import { getSourceValue, reached } from './sources.ts'
 import type { Source } from './model.ts'
 
 export const GMIN = 1e-12
@@ -175,7 +175,7 @@ export function solveSystem(system: System, t: number) {
   const { switchStates, x } = system
   for (const el of system.timed) {
     if (el.type !== 'switch') continue
-    const on = t >= el.timeOn && t <= el.timeOff
+    const on = reached(t, el.timeOn) && reached(el.timeOff, t)
     if (switchStates[el.id] !== on) {
       switchStates[el.id] = on
       system.needsMatrixRebuild = true
