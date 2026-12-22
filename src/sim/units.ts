@@ -17,7 +17,10 @@ export function format(value: number | null | undefined, unit = '', precision = 
 }
 
 export function valueLabel(el: CircuitElement) {
-  if (el.type === 'switch') return el.control === 'time' ? '定时' : el.state ? '闭合' : '断开'
+  if (el.type === 'switch') {
+    if (el.control === 'pwm') return `PWM ${el.duty}%`
+    return el.control === 'time' ? '定时' : el.state ? '闭合' : '断开'
+  }
   if (el.type === 'voltage' || el.type === 'current') {
     const wave = el.waveType ?? 'DC'
     const value = wave === 'PULSE' || wave === 'EXP' ? el.v2 : el.value

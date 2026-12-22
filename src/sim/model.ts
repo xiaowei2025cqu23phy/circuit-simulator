@@ -50,10 +50,13 @@ export type Controlled = Shape & {
   cn: Point
   value: number
 }
-export type Device = Source | Controlled | (Shape & { p2: Point } & (
+export type Switch = Shape & { type: 'switch', p2: Point, state: boolean } & (
+  | { control: 'manual' | 'time', timeOn: number, timeOff: number }
+  | { control: 'pwm', freq: number, duty: number }
+)
+export type Device = Source | Controlled | Switch | (Shape & { p2: Point } & (
   | { type: 'resistor' | 'capacitor' | 'inductor', value: number }
   | { type: 'diode' }
-  | { type: 'switch', control: 'manual' | 'time', state: boolean, timeOn: number, timeOff: number }
 ))
 export type Wire = Shape & { type: 'wire', p2: Point, value?: number }
 export type Marker = Shape & ({ type: 'ground' | 'terminal', value?: null } | { type: 'label', value: string })
@@ -61,7 +64,7 @@ export type CircuitElement = Device | Wire | Marker
 export type Properties = Partial<{
   name: string
   value: string | number
-  control: 'manual' | 'time'
+  control: Switch['control']
   state: boolean
   timeOn: number
   timeOff: number

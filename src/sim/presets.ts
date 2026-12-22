@@ -157,6 +157,81 @@ export const PREDEFINED_CIRCUITS: Record<string, Preset> = {
     description: 'G1 的跨导为 2 mS，1 kΩ 负载上的输出电压与输入反相，幅值为输入的 2 倍。',
     elements: controlledExample('vccs', 0.002),
   },
+  buckIdeal: {
+    name: 'Buck 理想同步降压（CCM）',
+    description: '0–12 V 方波等效同步桥臂，2 kHz、占空比 40%。观察 L1 三角电流和 4.8 V 输出。',
+    elements: buckExample('ideal'),
+  },
+  buckAsync: {
+    name: 'Buck 二极管续流（CCM）',
+    description: '12 V 经 PWM 开关向 4 Ω 负载供电。关断时 D1 续流，观察 SW 负压和输出压降。',
+    elements: buckExample('async'),
+  },
+  buckDcm: {
+    name: 'Buck 轻载断续导通（DCM）',
+    description: '负载为 40 Ω。将时基调至 2 ms，通道 B 选 SW，观察 L1 电流归零后的第三个电平。',
+    elements: buckExample('dcm'),
+  },
+  buckTwoStage: {
+    name: 'Buck 两级 LC 输出滤波',
+    description: '异步 Buck 增加 L2、C2，比较 VMID 和 VOUT 的纹波与启动过冲。',
+    elements: buckExample('filter'),
+  },
+  buckLoadStep: {
+    name: 'Buck 负载电流阶跃',
+    description: '异步 Buck 在 20 ms 时额外抽取 0.5 A，观察电容放电、输出跌落和电感电流恢复。',
+    elements: buckExample('step'),
+  },
+}
+
+/** 开环对照组。只有同步等效可直接驱动 SW，异步关断时由 D1 和 L1 决定节点电位。 */
+function buckExample(mode: 'ideal' | 'async' | 'dcm' | 'filter' | 'step'): CircuitElement[] {
+  const pwm = { freq: 2000, duty: 40 }
+  const input = mode === 'ideal' ? 260 : 100
+  const output = mode === 'filter' ? 600 : 440
+  const load = output + 120
+  const right = mode === 'step' ? load + 140 : load
+  const top = (x: number) => ({ x, y: 160 })
+  const bottom = (x: number) => ({ x, y: 360 })
+  const elements: CircuitElement[] = []
+  if (mode === 'ideal') {
+    elements.push({
+      id: 'v1', type: 'voltage', name: 'PWM', p1: top(input), p2: bottom(input),
+      waveType: 'SQUARE', value: 6, offset: 6, ...pwm,
+    })
+  } else {
+    elements.push(
+      { id: 'v1', type: 'voltage', name: 'VIN', p1: top(input), p2: bottom(input), waveType: 'DC', value: 12 },
+      { id: 'sw1', type: 'switch', name: 'S1', p1: top(input), p2: top(260), control: 'pwm', state: true, ...pwm },
+      { id: 'd1', type: 'diode', name: 'D1', p1: bottom(260), p2: top(260) },
+    )
+  }
+  elements.push(
+    { id: 'l1', type: 'inductor', name: 'L1', p1: top(260), p2: top(440), value: 2.2e-3 },
+    { id: 'c1', type: 'capacitor', name: 'C1', p1: top(440), p2: bottom(440), value: 220e-6 },
+    { id: 't1', type: 'terminal', name: 'VOUT', p1: top(load) },
+    { id: 't2', type: 'terminal', name: 'SW', p1: top(260) },
+  )
+  if (mode === 'filter') {
+    elements.push(
+      { id: 'l2', type: 'inductor', name: 'L2', p1: top(440), p2: top(output), value: 680e-6 },
+      { id: 'c2', type: 'capacitor', name: 'C2', p1: top(output), p2: bottom(output), value: 100e-6 },
+      { id: 't3', type: 'terminal', name: 'VMID', p1: top(440) },
+    )
+  }
+  if (mode === 'step') {
+    elements.push({
+      id: 'i1', type: 'current', name: 'I_STEP', p1: top(right), p2: bottom(right),
+      waveType: 'STEP', value: 0.5, stepTime: 0.02,
+    })
+  }
+  elements.push(
+    { id: 'r1', type: 'resistor', name: 'RL', p1: top(load), p2: bottom(load), value: mode === 'dcm' ? 40 : 4 },
+    { id: 'w1', type: 'wire', p1: top(output), p2: top(right) },
+    { id: 'w2', type: 'wire', p1: bottom(input), p2: bottom(right) },
+    { id: 'g1', type: 'ground', p1: bottom(340) },
+  )
+  return elements
 }
 
 function controlledExample(type: 'vcvs' | 'vccs', value: number): CircuitElement[] {

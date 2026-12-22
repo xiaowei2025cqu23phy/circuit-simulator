@@ -14,7 +14,7 @@ import { Modal } from './Modal.tsx'
 
 function DCTables({ dc }: { dc: DCResult }) {
   return <>
-    <p className="subtle">电容开路，电感短路。周期正弦、方波与三角波取偏置，其他源与定时开关取 0 秒状态。</p>
+    <p className="subtle">电容开路，电感短路。正弦、方波与三角波取偏置，其他源与开关取 0 秒状态。PWM 电路的周期平均值请用瞬态示波器测量。</p>
     <h3>节点电位</h3>
     <div className="result-table">
       <table>

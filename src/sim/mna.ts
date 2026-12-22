@@ -1,7 +1,7 @@
 import { factorLU, solveLU, zeros } from './linear.ts'
 import { checkConnectivity, type Connected, type Netlist } from './netlist.ts'
-import { getSourceValue, reached } from './sources.ts'
-import type { Source } from './model.ts'
+import { getSourceValue, switchOn } from './sources.ts'
+import type { Source, Switch } from './model.ts'
 
 export const DEFAULT_DT = 1e-5
 const DIODE_DROP = 0.7
@@ -66,11 +66,11 @@ function decompose(net: Netlist, dt: number | null, states: States) {
 
 export function initialStates(net: Netlist) {
   const switchStates: States = Object.create(null)
-  const timed: Connected[] = [], diodes: Connected[] = []
+  const timed: Switch[] = [], diodes: Connected[] = []
   for (const el of net.validEls) {
     if (el.type === 'switch') {
-      if (el.control === 'time') timed.push(el)
-      switchStates[el.id] = el.control === 'time' ? el.timeOn <= 0 && el.timeOff >= 0 : el.state !== false
+      if (el.control !== 'manual') timed.push(el)
+      switchStates[el.id] = switchOn(el, 0)
     }
     if (el.type === 'diode') {
       diodes.push(el)
@@ -175,8 +175,7 @@ function commitSolution({ validEls, x, dt, state, currents, branchMap, switchSta
 export function solveSystem(system: System, t: number) {
   const { switchStates, x } = system
   for (const el of system.timed) {
-    if (el.type !== 'switch') continue
-    const on = reached(t, el.timeOn) && reached(el.timeOff, t)
+    const on = switchOn(el, t)
     if (switchStates[el.id] !== on) {
       switchStates[el.id] = on
       system.needsMatrixRebuild = true

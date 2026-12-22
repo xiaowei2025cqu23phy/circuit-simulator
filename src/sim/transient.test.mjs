@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { compileCircuit, stepEngine, readProbe, updateDevice } from './transient.ts'
 import { getSourceValue } from './sources.ts'
+import { analyzeDC, sweepAC } from './analysis.ts'
 import { sanitizeElements } from './sanitize.ts'
 import { isPointOnSegment } from './netlist.ts'
 
@@ -160,5 +161,56 @@ test('定时开关闭合区间两端在步长舍入误差以内仍按闭区间�
   for (let i = 0; i <= 1501; i++) {
     stepEngine(eng)
     assert.equal(eng.switchStates.sw, i === 1499 || i === 1500)
+  }
+})
+
+const pwm = { type: 'switch', id: 'sw', control: 'pwm', state: false, freq: 2000, duty: 40, p1: cp, p2: out }
+
+test('PWM 开关连续 500 周期准确换相，导通终点不计入，只有边沿重建 LU', () => {
+  const eng = compileCircuit([ground, excitation, pwm, load], 1e-5)
+  for (let n = 0; n < 500 * 50; n++) {
+    const on = n % 50 < 20
+    const previous = eng.switchStates.sw
+    const lu = eng.lu
+    stepEngine(eng)
+    assert.equal(eng.switchStates.sw, on, `第 ${n} 步`)
+    assert.equal(eng.lu !== lu, previous !== on)
+    close(eng.currents.r, 3 / (1000 + (on ? 0.01 : 1e8)), 1e-12)
+  }
+})
+
+test('PWM 参数清洗和实时编辑保留 0%、100% 与频率变化，切换模式需要重编译', () => {
+  const legacy = { id: 's1', name: 'S1', type: 'switch', p1: cp, p2: out, state: true, control: 'time', timeOn: 0, timeOff: 1 }
+  assert.deepEqual(sanitizeElements([legacy]).elements, [legacy])
+  const { elements: [off, on] } = sanitizeElements([
+    { ...pwm, duty: -1, freq: 0 }, { ...pwm, id: 's2', duty: 105, freq: '4000' },
+  ])
+  assert.equal(off.control, 'pwm')
+  assert.equal(off.duty, 0)
+  assert.equal(off.freq, 1e-3)
+  assert.equal(on.duty, 100)
+  assert.equal(on.freq, 4000)
+  const eng = compileCircuit([ground, excitation, pwm, load], 1e-5)
+  for (const [freq, duty] of [[2000, 0], [2000, 100], [4000, 40], [2000, 20]]) {
+    assert.ok(updateDevice(eng, { ...pwm, freq, duty }))
+    const period = 100000 / freq
+    for (let n = 0; n < 50; n++) {
+      stepEngine(eng)
+      assert.equal(eng.switchStates.sw, n % period < period * duty / 100)
+    }
+  }
+  assert.equal(updateDevice(eng, { ...pwm, control: 'manual' }), false)
+})
+
+test('PWM 直流工作点与交流线性化使用 t=0 的通断状态', () => {
+  for (const duty of [0, 40, 100]) {
+    const elements = [ground, excitation, { ...pwm, duty }, load]
+    const dc = analyzeDC(elements)
+    const sw = dc.branches.find(el => el.id === pwm.id)
+    assert.equal(sw.on, duty > 0)
+    const config = { input: 'v1', output: 'r', start: 100, end: 1000, pointsPerDecade: 1 }
+    const gain = 1000 / (1000 + (duty ? 0.01 : 1e8))
+    close(dc.branches.find(el => el.id === 'r').voltage, 3 * gain)
+    close(sweepAC(elements, config)[0].magnitude, gain)
   }
 })

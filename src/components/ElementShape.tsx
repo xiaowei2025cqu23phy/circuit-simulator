@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { isDevice, isControlled, pins, type CircuitElement, type Controlled, type Point } from '../sim/model.ts'
 import { valueLabel } from '../sim/units.ts'
+import { switchOn } from '../sim/sources.ts'
 import { displayName, tools } from '../editor/tools.ts'
 import { SymbolBody } from './Symbols.tsx'
 
@@ -55,7 +56,7 @@ function Shape({ el, on }: { el: CircuitElement, on?: boolean }) {
         <path d={`M${-half} 0H${-18 * scale}M${18 * scale} 0H${half}`} />
         <g transform={`scale(${scale})`}>
           <SymbolBody type={el.type} angle={angle} wave={'waveType' in el ? el.waveType : undefined}
-            on={on ?? (el.type === 'switch' && el.state)} />
+            on={on ?? (el.type === 'switch' && switchOn(el, 0))} />
         </g>
       </g>
       <text x={x} y={y} textAnchor={anchor}>{el.name}</text>

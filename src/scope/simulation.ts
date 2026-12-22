@@ -21,8 +21,11 @@ export interface Frame {
 export function defaultProbes(elements: CircuitElement[]): Probes {
   const source = elements.find(isSource) || elements.find(isDevice) || elements[0]
   const output = elements.find(el => el.type === 'terminal' || el.type === 'label')
+  // PWM 变换器的输入一般是恒压源，优先显示能区分连续与断续导通的电感电流。
+  const inductor = elements.some(el => el.type === 'switch' && el.control === 'pwm')
+    && elements.find(el => el.type === 'inductor')
   return [
-    { id: source?.id || '', signal: 'v' },
+    inductor ? { id: inductor.id, signal: 'i' } : { id: source?.id || '', signal: 'v' },
     { id: output?.id || source?.id || '', signal: output || !source || !isDevice(source) ? 'v' : 'i' },
   ]
 }

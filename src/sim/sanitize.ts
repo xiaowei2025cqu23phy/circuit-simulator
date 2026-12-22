@@ -42,11 +42,20 @@ export function sanitizeElement(value: unknown): CircuitElement | null {
     case 'capacitor': return { ...el, type, value: clamp(num(raw.value, 1e-6), 1e-15, 1e3) }
     case 'inductor': return { ...el, type, value: clamp(num(raw.value, 1e-3), 1e-12, 1e6) }
     case 'diode': return { ...el, type }
-    case 'switch':
-      return {
-        ...el, type, control: raw.control === 'time' ? 'time' : 'manual', state: raw.state !== false,
+    case 'switch': {
+      const settings = {
+        ...el, state: raw.state !== false,
         timeOn: num(raw.timeOn, 0.01), timeOff: num(raw.timeOff, 0.02),
       }
+      const pwm = {
+        freq: clamp(num(raw.freq, 2000), 1e-3, 1e9),
+        duty: clamp(num(raw.duty, 50), 0, 100),
+      }
+      if (raw.control === 'pwm') return { ...settings, type, control: 'pwm', ...pwm }
+      // 保留切换控制方式前的 PWM 参数，不给旧工程的手动、定时开关增添字段。
+      const retained = raw.freq !== undefined || raw.duty !== undefined ? pwm : {}
+      return { ...settings, type, control: raw.control === 'time' ? 'time' : 'manual', ...retained }
+    }
     case 'vcvs':
     case 'vccs': {
       const cp = point(raw.cp)

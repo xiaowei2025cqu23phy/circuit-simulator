@@ -66,18 +66,27 @@ function Parameters({ el, editor, sim }: { el: CircuitElement, editor: Editor, s
     {el.type === 'diode' && <p className="note">正向导通压降 0.7 V，导通内阻 50 mΩ，截止电阻 100 MΩ。</p>}
     {el.type === 'switch' && <>
       <label className="field">控制方式
-        <select value={el.control} onChange={e => update({ control: e.target.value === 'time' ? 'time' : 'manual' })}>
-          <option value="manual">手动开关</option><option value="time">定时开关</option>
+        <select value={el.control} onChange={e => update({ control: e.target.value as typeof el.control })}>
+          <option value="manual">手动开关</option><option value="time">定时开关</option><option value="pwm">周期 PWM</option>
         </select>
       </label>
-      {el.control === 'manual' ? <label className="field">开关状态
+      {el.control === 'manual' && <label className="field">开关状态
         <select value={el.state ? 'on' : 'off'} onChange={e => update({ state: e.target.value === 'on' })}>
           <option value="on">闭合</option><option value="off">断开</option>
         </select>
-      </label> : <>
+      </label>}
+      {el.control === 'time' && <>
         <NumberField label="闭合时刻" unit="s" value={el.timeOn} onChange={timeOn => update({ timeOn }, 'timeOn')} />
         <NumberField label="断开时刻" unit="s" value={el.timeOff} onChange={timeOff => update({ timeOff }, 'timeOff')} />
         {el.timeOn > el.timeOff && <p className="form-error">闭合时刻晚于断开时刻，开关将保持断开。</p>}
+      </>}
+      {el.control === 'pwm' && <>
+        <NumberField label="开关频率" unit="Hz" value={el.freq} min={1e-3} max={1e9}
+          onChange={freq => update({ freq }, 'freq')} />
+        <NumberField label="占空比" unit="%" value={el.duty} min={0} max={100}
+          onChange={duty => update({ duty }, 'duty')} />
+        <p className="subtle">每周期 {format(1 / el.freq, 's')}，从周期起点闭合 {format(el.duty / 100 / el.freq, 's')}。
+          建议让闭合和断开时长均为仿真步长的整数倍。</p>
       </>}
     </>}
     {isSource(el) && <WaveformParams el={el} update={update} />}
