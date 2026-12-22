@@ -89,7 +89,6 @@ button {
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 button:disabled { opacity: .4; cursor: not-allowed; }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {

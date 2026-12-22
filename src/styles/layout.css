@@ -98,7 +98,15 @@
 }
 @media (max-width: 959px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .brand { display: none; }
+  .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .topbar {
     height: 56px;
     padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));

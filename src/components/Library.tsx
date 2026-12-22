@@ -37,8 +37,8 @@ export function Library({ editor, searchRef, close }: {
       {groups.map(group => <section key={group.title}>
         <h3>{group.title}</h3>
         {group.items.map(t => <button key={t} onClick={() => choose(t)} aria-pressed={editor.tool === t}
-          disabled={editor.live} title={tools[t].help} aria-label={tools[t].name} data-tool={t}>
-          <ToolIcon tool={t} size={27} /><span>{tools[t].name}</span><kbd>{tools[t].key}</kbd>
+          disabled={editor.live} title={tools[t].help} aria-keyshortcuts={tools[t].key} data-tool={t}>
+          <ToolIcon tool={t} size={27} /><span>{tools[t].name}</span><kbd aria-hidden="true">{tools[t].key}</kbd>
         </button>)}
       </section>)}
       {!groups.length && <p className="subtle">未找到匹配的元件</p>}

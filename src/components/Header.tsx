@@ -38,7 +38,8 @@ export function Header({ name, sim, controls, commands, dark }: {
       <h1>电路模拟器</h1>
       <span>2.0</span>
     </div>
-    <button className="project-button" onClick={commands.project} aria-label="工程管理" title="工程管理与示例电路 (Ctrl+O)">
+    <button className="project-button" onClick={commands.project} aria-label={`工程管理 · ${name}`}
+      title={`${name} · 工程管理与示例电路 (Ctrl+O)`} aria-keyshortcuts="Control+O">
       <FolderOpen size={19} /><span>{name}</span><ChevronDown size={15} />
     </button>
     <IconButton label="保存工程" shortcut="Ctrl+S" className="save-button" onClick={commands.save}><Save /></IconButton>

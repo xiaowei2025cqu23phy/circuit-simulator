@@ -36,7 +36,10 @@ async function workbench(t, mobile = false, initial) {
   return page
 }
 
-const button = (p, name) => p.getByRole('button', { name, exact: true })
+const button = (p, name) => {
+  const withDetails = ['工程管理', '设置通道 A', '设置通道 B'].includes(name)
+  return p.getByRole('button', { name: withDetails ? new RegExp('^' + name) : name, exact: !withDetails })
+}
 const click = (p, name) => button(p, name).click()
 const press = (p, key) => p.keyboard.press(key)
 
@@ -95,6 +98,12 @@ test('桌面首屏、深浅主题、仿真启停、单步、探针、时基和 C
   await p.reload()
   await button(p, '切换为浅色').waitFor()
   await click(p, '切换为浅色')
+  await p.getByLabel('时基', { exact: true }).selectOption('custom')
+  await p.getByLabel('时间窗口 (ms)').fill('12.3')
+  await p.getByLabel('纵轴缩放倍数').fill('1.7')
+  await click(p, '应用量程')
+  assert.equal(await p.getByLabel('Y 轴幅度').inputValue(), '1.7')
+  assert.equal((await download(p, '导出波形 CSV')).trim().split('\r\n').length, 1232)
   await click(p, '运行仿真')
   await p.waitForFunction(() => parseFloat(document.querySelector('.sim-clock time').textContent) > 1)
   await click(p, '暂停')

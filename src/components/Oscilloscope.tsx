@@ -10,6 +10,7 @@ import { useOscilloscope } from '../hooks/useOscilloscope.ts'
 import { useFrame } from '../hooks/useSimulation.ts'
 import { download } from '../io/download.ts'
 import { Modal } from './Modal.tsx'
+import { ScopeScales } from './ScopeScales.tsx'
 import { IconButton } from './Controls.tsx'
 
 interface Props {
@@ -134,22 +135,12 @@ export function Oscilloscope({ sim, controls, elements, name }: Props) {
       <ScopeTime sim={sim} />
       {open && <div className="scope-probes">
         {channels.map(ch => <button key={ch} className={`channel ch-${ch}`} disabled={!elements.length}
-          aria-label={`设置通道 ${channelName[ch]}`} onClick={() => setEditing(ch)}>
-          <i>{channelName[ch]}</i><span>{names[ch]}</span><small>{signalUnit(probes[ch].signal)}</small><ChevronDown size={13} />
+          title={`设置通道 ${channelName[ch]} · ${names[ch]}`} onClick={() => setEditing(ch)}>
+          <span className="sr-only">设置通道 </span>
+          <i>{channelName[ch]}</i>{' '}<span>{names[ch]}</span>{' '}<small>{signalUnit(probes[ch].signal)}</small><ChevronDown size={13} />
         </button>)}
       </div>}
-      {open && <div className="scope-scales">
-        <label><span>时基</span>
-          <select value={span} aria-label="时基" onChange={e => setSpan(Number(e.target.value))}>
-            {[0.5, 1, 2, 5, 10, 20, 40, 50, 100, 200].map(ms => <option value={ms} key={ms}>{ms} ms</option>)}
-          </select>
-        </label>
-        <label><span>幅度</span>
-          <select value={zoom} aria-label="Y 轴幅度" onChange={e => setZoom(Number(e.target.value))}>
-            {[0.2, 0.5, 1, 1.5, 2, 3, 4, 5].map(y => <option value={y} key={y}>{y}×</option>)}
-          </select>
-        </label>
-      </div>}
+      {open && <ScopeScales span={span} zoom={zoom} setSpan={setSpan} setZoom={setZoom} />}
       <div className="scope-actions">
         <IconButton label="导出波形 CSV" onClick={exportData} disabled={status === 'idle'}><Download /><span>CSV</span></IconButton>
         <IconButton label={open ? '折叠示波器' : '展开示波器'} aria-expanded={open} onClick={() => setOpen(v => !v)}>

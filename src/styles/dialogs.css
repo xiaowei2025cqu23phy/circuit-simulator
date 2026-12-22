@@ -32,7 +32,7 @@
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
-.modal-header h2 { font-size: 17px; }
+.modal .modal-header h2 { font-size: 17px; color: var(--ink); }
 .modal-content { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px 22px; }
 .modal-stack, .analysis-results { display: flex; flex-direction: column; gap: 16px; }
 .tabs { background: var(--sub); border-radius: 10px; padding: 4px; gap: 3px; }
