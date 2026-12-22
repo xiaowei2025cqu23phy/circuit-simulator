@@ -37,6 +37,14 @@ test('受控源四脚均可吸附和重连，选中元件的共用端点优先',
   assert.deepEqual(next.cn, source.cn)
 })
 
+test('短距离拖放的压控源保持指定步长和四个端点', () => {
+  const short = draftElement('vccs', start, { x: 60, y: 40 }, true, false, 'G1')
+  assert.deepEqual(short.p1, start)
+  assert.deepEqual(short.p2, { x: 60, y: 40 })
+  assert.deepEqual(short.cp, { x: 20, y: 120 })
+  assert.deepEqual(short.cn, { x: 60, y: 120 })
+})
+
 test('框选、成组旋转及平移覆盖控制端和拐点，原对象保持不变', () => {
   const elements = [wire, source]
   assert.ok(inBox(wire, end, start))

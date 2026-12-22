@@ -130,6 +130,16 @@ test('桌面首屏、深浅主题、仿真启停、单步、探针、时基和 C
   await p.locator('canvas').waitFor()
 })
 
+test('窄桌面和小屏幕保留绘图区，两侧面板在断点处切换为抽屉', async t => {
+  const p = await workbench(t)
+  for (const [width, height] of [[1024, 768], [960, 768], [959, 768], [675, 768], [375, 812], [320, 700]]) {
+    await p.setViewportSize({ width, height })
+    await p.waitForFunction(desktop => Boolean(document.querySelector('.workspace > .library')) === desktop, width >= 960)
+    await geometry(p)
+    assert.ok((await p.locator('canvas').boundingBox()).height >= 120, `${width}×${height} 的绘图区过矮`)
+  }
+})
+
 test('真实指针绘制正交拐点，重连、移动、框选、旋转和剪贴板历史', async t => {
   const p = await workbench(t)
   await click(p, '工程管理')
@@ -168,6 +178,40 @@ test('真实指针绘制正交拐点，重连、移动、框选、旋转和剪�
   await press(p, 'Escape')
   await p.mouse.up()
   assert.equal((await exported(p)).length, 2)
+})
+
+test('单击组内元件和切换探针后重选，仿真中布局快捷键与按钮保持一致', async t => {
+  const p = await workbench(t)
+  const resistor = p.locator('[data-element="r1"] .device-value')
+  await press(p, 'Control+a')
+  assert.equal(await p.locator('.element.selected').count(), 7)
+  await resistor.click()
+  assert.equal(await p.locator('.element.selected').count(), 1)
+  assert.match(await button(p, '设置通道 A').innerText(), /R1/)
+  await click(p, '设置通道 A')
+  await p.getByLabel('测量对象').selectOption('c1')
+  await click(p, '应用探针')
+  assert.match(await button(p, '设置通道 A').innerText(), /C1/)
+  await resistor.click()
+  assert.match(await button(p, '设置通道 A').innerText(), /R1/)
+  await press(p, 'Control+c')
+  await click(p, '运行仿真')
+  assert.ok(await button(p, '粘贴').isDisabled())
+  await press(p, 'Control+v')
+  await press(p, 'Delete')
+  await click(p, '暂停')
+  await press(p, 'Shift+r')
+  await press(p, 'Control+d')
+  assert.ok(await button(p, '继续').isVisible())
+  assert.equal(await p.locator('.element').count(), 7)
+  assert.ok(await button(p, '撤销').isDisabled())
+  await click(p, '停止仿真')
+  await p.getByLabel('仿真步长').selectOption('0.000001')
+  await click(p, '单步')
+  assert.equal(await p.locator('.sim-clock time').innerText(), '0.000 ms')
+  assert.equal((await download(p, '导出波形 CSV')).trim().split('\r\n').length, 2)
+  await click(p, '单步')
+  assert.equal(await p.locator('.sim-clock time').innerText(), '0.001 ms')
 })
 
 test('搜索并放置两个四端受控源，修改跨导并拖动控制端', async t => {
@@ -337,6 +381,34 @@ test('实时点击手动开关、节点标签开关以及缺地错误恢复', as
   await click(p, '撤销')
   await click(p, '运行仿真')
   await button(p, '暂停').waitFor()
+})
+
+test('触屏双指缩放撤销布线草稿，单指仍可拖拽布线并选择端子', async t => {
+  const p = await workbench(t, true)
+  const cdp = await p.context().newCDPSession(p)
+  const diagram = p.locator('.diagram')
+  const scale = () => diagram.evaluate(el => el.getCTM().a)
+  const before = await scale()
+  const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+  })
+  await p.locator('.mobile-tools [data-tool=wire]').tap()
+  await touch('touchStart', [140, 210], [240, 210])
+  await touch('touchMove', [110, 210], [270, 210])
+  await touch('touchEnd')
+  await p.waitForFunction(s => document.querySelector('.diagram').getCTM().a > s * 1.5, before)
+  assert.equal(await p.locator('.element').count(), 7)
+  await button(p, '适应画布').tap()
+  await p.waitForFunction(s => Math.abs(document.querySelector('.diagram').getCTM().a - s) < 0.01, before)
+  await touch('touchStart', [80, 140])
+  await touch('touchMove', [210, 180])
+  await touch('touchEnd')
+  await p.locator('.element.selected .circuit-wire').waitFor()
+  assert.equal(await p.locator('.element').count(), 8)
+  await button(p, '撤销').tap()
+  await p.locator('.mobile-tools [data-tool=select]').tap()
+  await p.locator('[data-element="t1"] text').tap()
+  assert.match(await button(p, '设置通道 A').innerText(), /VOUT/)
 })
 
 test('390×844 触控、HiDPI、抽屉、示波器、弹窗和横屏布局', async t => {

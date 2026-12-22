@@ -37,7 +37,7 @@ function Toolbar({ editor, viewport }: { editor: Editor, viewport: ReturnType<ty
       <div className="tool-group">
         <IconButton label="撤销" shortcut="Ctrl+Z" disabled={!editor.canUndo} onClick={editor.undo}><Undo2 /></IconButton>
         <IconButton label="重做" shortcut="Ctrl+Y" disabled={!editor.canRedo} onClick={editor.redo}><Redo2 /></IconButton>
-        <IconButton label="粘贴" shortcut="Ctrl+V" className="paste-tool" onClick={() => editor.paste()}><ClipboardPaste /></IconButton>
+        <IconButton label="粘贴" shortcut="Ctrl+V" className="paste-tool" disabled={editor.live} onClick={() => editor.paste()}><ClipboardPaste /></IconButton>
       </div>
       <div className="tool-group">
         <IconButton label="正交布线" pressed={editor.orthogonal} onClick={editor.toggleOrthogonal}>

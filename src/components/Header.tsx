@@ -22,7 +22,7 @@ export function ClockDisplay({ sim, controls }: { sim: Simulation, controls: Con
   const text = { idle: '就绪', preview: '就绪', running: '运行中', paused: '已暂停' }
   return <div className={`sim-clock ${controls.status}`}>
     <span>{text[controls.status]}</span>
-    <time>{(controls.status === 'preview' ? 0 : frame.time * 1000).toFixed(2)} ms</time>
+    <time>{(controls.status === 'preview' ? 0 : frame.time * 1000).toFixed(controls.dt < 1e-5 ? 3 : 2)} ms</time>
   </div>
 }
 

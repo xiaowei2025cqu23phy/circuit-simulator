@@ -15,7 +15,7 @@ type Gesture = {
 } & (
   | { mode: 'pan', view: View }
   | { mode: 'box', ids: string[] }
-  | { mode: 'move', ids: string[], pin?: Pin }
+  | { mode: 'move', ids: string[], target: string, pin?: Pin }
   | { mode: 'draw', name: string, type: ElementType }
   | { mode: 'probe' | 'delete', el: CircuitElement }
 )
@@ -85,7 +85,9 @@ export function useDrawing(editor: Editor, viewport: ReturnType<typeof useViewpo
     }
     const target = (e.target as Element).closest('[data-element]')?.getAttribute('data-element')
     const byShape = target && elements.find(el => el.id === target)
-    const hit = hitTest(start, elements, editor.ids, radius) || (byShape ? { el: byShape, pin: undefined } : null)
+    const shape = byShape ? { el: byShape, pin: undefined } : null
+    // 直接点文字时以文字所属元件为准，避免触屏的扩大命中区选中相邻支路。
+    const hit = shape && (e.target as Element).closest('text') ? shape : hitTest(start, elements, editor.ids, radius) || shape
     if (!hit) {
       if (tool === 'move' || live) gesture.current = { ...base, mode: 'pan', view }
       else if (tool === 'select') gesture.current = { ...base, mode: 'box', ids: e.shiftKey ? editor.ids : [] }
@@ -103,7 +105,7 @@ export function useDrawing(editor: Editor, viewport: ReturnType<typeof useViewpo
     }
     const ids = selected ? editor.ids : [el.id]
     if (!selected) editor.select(ids)
-    gesture.current = { ...base, mode: 'move', ids, pin: ids.length === 1 ? pin : undefined }
+    gesture.current = { ...base, mode: 'move', ids, target: el.id, pin: ids.length === 1 ? pin : undefined }
   }
 
   function preview(g: Gesture, screen: Point, e: Pointer): Draft {
@@ -178,6 +180,7 @@ export function useDrawing(editor: Editor, viewport: ReturnType<typeof useViewpo
       }
       case 'move':
         if (result.elements) editor.replace(result.elements, g.ids)
+        else if (tap) editor.select([g.target])
         break
       case 'probe':
         if (tap) {

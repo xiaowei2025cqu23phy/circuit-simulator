@@ -105,6 +105,8 @@
   .scope-bar { gap: 7px; padding-inline: 10px; }
 }
 @container (max-width: 675px) {
+  /* 工作区收窄后，双行工具栏和上下排测量值需要为绘图区多留一行。 */
+  .scope.expanded { height: clamp(300px, 38dvh, 355px); }
   .scope-bar { display: grid; grid-template-columns: auto auto 1fr auto; gap: 0 6px; padding: 0 8px 2px 12px; }
   .scope-bar h2 { margin-right: 4px; }
   .scope-probes { grid-column: 1 / 5; grid-row: 2; max-width: calc(100% - 165px); }
@@ -130,10 +132,10 @@
   .measure strong { font-size: 10px; }
 }
 @media (max-width: 959px) {
-  .scope.expanded { height: clamp(275px, 36dvh, 325px); }
+  .scope.expanded { height: clamp(300px, 36dvh, 325px); }
 }
 @media (max-height: 655px) {
-  .scope.expanded { height: 242px; }
+  .scope.expanded { height: 260px; }
 }
 @media (max-height: 570px) and (min-width: 720px) and (max-width: 959px) {
   .workspace main { flex-direction: row; }

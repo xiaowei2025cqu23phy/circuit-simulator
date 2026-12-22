@@ -13,7 +13,7 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
   const history = useHistory(initial)
   const { elements, name } = history.current
   const [tool, setTool] = useState<Tool>('select')
-  const [ids, setIds] = useState<string[]>(() => [initial.elements[0].id])
+  const [ids, setIds] = useState<string[]>(() => initial.elements.length ? [sim.getControls().probes[0].id] : [])
   const [orthogonal, setOrthogonal] = useState(true)
   const [showNodes, setShowNodes] = useState(true)
   const [viewKey, setViewKey] = useState(0)
@@ -35,11 +35,13 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
     }
   }
 
+  function canEditLayout() {
+    if (live) notify('停止仿真后可编辑接线')
+    return !live
+  }
+
   function chooseTool(next: Tool) {
-    if (live && !['select', 'pan'].includes(next)) {
-      notify('停止仿真后可编辑接线')
-      return
-    }
+    if (!['select', 'pan'].includes(next) && !canEditLayout()) return
     setTool(next)
     if (!['select', 'move', 'pan'].includes(next)) setIds([])
   }
@@ -91,7 +93,7 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
   }
 
   function remove(target = ids) {
-    if (!target.length) return
+    if (!target.length || !canEditLayout()) return
     replace(elements.filter(el => !target.includes(el.id)), [])
     notify(`已删除 ${target.length} 个元件`)
   }
@@ -103,6 +105,7 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
   }
 
   function paste(asDuplicate = false) {
+    if (!canEditLayout()) return
     const items = asDuplicate ? selection : clipboard.current.items
     if (!items.length) return notify(asDuplicate ? '请先选择元件' : '请先复制元件')
     const offset = 2 * GRID
@@ -114,11 +117,12 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
   }
 
   function move(dx: number, dy: number) {
-    if (!selection.length || live) return
+    if (!selection.length || !canEditLayout()) return
     replace(elements.map(el => ids.includes(el.id) ? translate(el, dx, dy) : el), ids)
   }
 
   function turn() {
+    if (!selection.length || !canEditLayout()) return
     if (selection.length === 1 && !isDevice(selection[0]) && selection[0].type !== 'wire') return
     replace(rotate(elements, ids), ids)
   }

@@ -115,6 +115,14 @@ export function drawScope(ctx: CanvasRenderingContext2D, width: number, height: 
     ctx.strokeStyle = traceColors[ch]
     tracePath(trace, probes[ch].signal, range, w, (index, v) => ctx.lineTo(xAt(index), yAt(v, ch)))
     ctx.stroke()
+    // 单步或刚切换探针时只有一个采样点，单独绘制端点才能看见读数。
+    const latest = stats[ch]?.latest
+    if (latest !== undefined && (stats[ch]?.count === 1 || trace.end < range.end)) {
+      ctx.beginPath()
+      ctx.arc(xAt(Math.min(trace.end, range.end) - 1), yAt(latest, ch), 3.2, 0, 2 * Math.PI)
+      ctx.fillStyle = traceColors[ch]
+      ctx.fill()
+    }
   }
   ctx.restore()
   if (cursor === null) return

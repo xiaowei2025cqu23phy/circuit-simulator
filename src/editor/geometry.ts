@@ -1,5 +1,5 @@
 import {
-  clamp, isControlled, isDevice, nextId, pins, pointsOf, wireSegments,
+  clamp, isDevice, nextId, pins, pointsOf, wireSegments,
   type CircuitElement, type ElementType, type Pin, type Point,
 } from '../sim/model.ts'
 import { sanitizeElement } from '../sim/sanitize.ts'
@@ -161,13 +161,11 @@ export function draftElement(
   let p2 = end
   if (type !== 'wire' && orthogonal) p2 = horizontal ? { x: end.x, y: p1.y } : { x: p1.x, y: end.y }
   const bend = orthogonal ? wireBend(p1, p2, verticalFirst) : undefined
-  const el = sanitizeElement({
+  return sanitizeElement({
     type, p1, p2, bend, id: 'draft', name,
     cp: { x: p1.x - (horizontal ? 0 : 80), y: p1.y + (horizontal ? 80 : 0) },
     cn: { x: p2.x - (horizontal ? 0 : 80), y: p2.y + (horizontal ? 80 : 0) },
   })
-  if (el && isControlled(el) && distance(el.p1, el.p2) < 60) return null
-  return el
 }
 
 export function duplicate(items: CircuitElement[], elements: CircuitElement[], offset: number) {
