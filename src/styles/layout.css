@@ -1,0 +1,121 @@
+.workbench {
+  --left: clamp(184px, 15.1vw, 244px);
+  --right: clamp(270px, 20.8vw, 336px);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: var(--panel);
+}
+.topbar, .brand, .topbar-more, .run-controls, .sim-clock, .sim-clock > span {
+  display: flex;
+  align-items: center;
+}
+.topbar {
+  flex-shrink: 0;
+  height: 66px;
+  padding-right: 15px;
+  gap: 7px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  padding-left: 19px;
+  width: var(--left);
+  gap: 10px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  height: 36px;
+}
+.brand h1 { font-size: 17px; letter-spacing: .02em; font-weight: 700; white-space: nowrap; }
+.brand span {
+  color: var(--accent);
+  font: 600 11px/1 var(--mono);
+  padding: 4px 5px;
+  background: var(--tint);
+  border-radius: 4px;
+}
+.project-button { gap: 10px; min-width: 0; padding: 0 12px; font-size: 14px; font-weight: 600; }
+.project-button span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; color: var(--ink); }
+.project-button svg:last-child { color: var(--muted); }
+.topbar .save-button, .topbar-more, .run-controls .icon-button { color: var(--muted); }
+.run-controls { gap: 2px; }
+.run-controls .play-button { min-width: 109px; padding: 0 16px; margin-right: 3px; font-size: 14px; }
+.play-button.pause { background: var(--warn-bg); color: var(--warn); }
+.play-button.pause:hover:enabled { background: var(--warn-bg); color: var(--ink); }
+.topbar-more { position: relative; padding-left: 12px; margin-left: 2px; }
+.topbar-more::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+}
+.topbar .mobile-more { display: none; }
+.sim-clock { gap: 12px; white-space: nowrap; font-size: 12px; margin-right: 12px; }
+.sim-clock > span { gap: 6px; color: var(--muted); }
+.sim-clock > span::before { content: ""; height: 7px; width: 7px; border-radius: 50%; background: var(--accent); }
+.sim-clock.running > span { color: var(--accent); }
+.sim-clock.paused > span::before { background: var(--warn); }
+.sim-clock time { color: var(--text); font: 13px/1.3 var(--mono); min-width: 77px; }
+.workspace {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.workspace main { display: flex; flex-direction: column; min-height: 0; min-width: 0; container-type: inline-size; }
+.workspace > .library { border-right: 1px solid var(--line); }
+.workspace > .inspector { border-left: 1px solid var(--line); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 20;
+  color: var(--ink);
+  font-size: 13px;
+  pointer-events: none;
+  max-width: min(440px, 90vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 10px;
+  padding: 11px 17px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 1120px) {
+  .brand { padding-left: 14px; gap: 7px; }
+  .topbar { gap: 3px; padding-right: 8px; }
+  .topbar .sim-clock { margin-right: 4px; }
+}
+@media (max-width: 959px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .brand { display: none; }
+  .topbar {
+    height: 56px;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+  .project-button { padding: 0 8px; gap: 6px; min-width: 44px; }
+  .topbar .mobile-more { display: inline-flex; }
+  .topbar-more, .topbar .step-button { display: none; }
+}
+@media (max-width: 740px) {
+  .topbar .sim-clock { display: none; }
+  .topbar .analyze-button span, .topbar .play-button span { display: none; }
+  .topbar .analyze-button, .run-controls .play-button { min-width: 44px; padding: 0; }
+  .run-controls .play-button svg, .topbar .analyze-button svg { width: 19px; height: 19px; }
+  .topbar { gap: 2px; }
+  .topbar .project-button { font-size: 13px; gap: 4px; padding-inline: 5px; }
+}
+@media (max-width: 375px) {
+  .topbar .save-button { display: none; }
+}

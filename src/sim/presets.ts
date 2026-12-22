@@ -106,16 +106,16 @@ export const PREDEFINED_CIRCUITS: Record<string, Preset> = {
   },
   freewheel: {
     name: "电感续流二极管钳位",
-    description: "与上一例相同拓扑，但电感两端并联续流二极管，断电尖峰被钳位在约 0.7V",
+    description: "电感两端并联续流二极管，开关断开后输出电压被钳位在约 −0.7 V。",
     elements: [
       { "id": "v1", "name": "DC_IN", "type": "voltage", "p1": { "x": 140, "y": 260 }, "p2": { "x": 140, "y": 360 }, "value": 5, "waveType": "DC" },
       { "id": "w1", "type": "wire", "p1": { "x": 140, "y": 260 }, "p2": { "x": 200, "y": 260 } },
       { "id": "sw1", "name": "SW1", "type": "switch", "p1": { "x": 200, "y": 260 }, "p2": { "x": 280, "y": 260 }, "control": "time", "timeOn": 0, "timeOff": 0.015, "state": true },
       { "id": "w2", "type": "wire", "p1": { "x": 280, "y": 260 }, "p2": { "x": 360, "y": 260 } },
       { "id": "l1", "name": "L_LOAD", "type": "inductor", "p1": { "x": 360, "y": 260 }, "p2": { "x": 360, "y": 360 }, "value": 0.1 },
-      { "id": "w3", "type": "wire", "p1": { "x": 360, "y": 260 }, "p2": { "x": 380, "y": 260 } },
-      { "id": "w4", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 380, "y": 360 } },
-      { "id": "d1", "name": "D_FW", "type": "diode", "p1": { "x": 380, "y": 360 }, "p2": { "x": 380, "y": 260 } },
+      { "id": "w3", "type": "wire", "p1": { "x": 360, "y": 260 }, "p2": { "x": 460, "y": 260 } },
+      { "id": "w4", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 460, "y": 360 } },
+      { "id": "d1", "name": "D_FW", "type": "diode", "p1": { "x": 460, "y": 360 }, "p2": { "x": 460, "y": 260 } },
       { "id": "t1", "name": "V_SW", "type": "terminal", "p1": { "x": 360, "y": 260 }, "p2": { "x": 360, "y": 260 } },
       { "id": "w5", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 140, "y": 360 } },
       { "id": "g1", "type": "ground", "p1": { "x": 260, "y": 360 }, "p2": { "x": 260, "y": 360 } }

@@ -1,4 +1,4 @@
-import { type CircuitElement, isDevice, isSource } from '../sim/model.ts'
+import { type CircuitElement, isDevice, isSource, ptToStr } from '../sim/model.ts'
 import { DEFAULT_DT } from '../sim/mna.ts'
 import { compileCircuit, readProbe, stepEngine, updateDevice, type Engine } from '../sim/transient.ts'
 import { Trace, type Probes, type Probe, type Channel } from './traces.ts'
@@ -60,7 +60,7 @@ export class Simulation {
     this.frame = {
       steps: eng?.steps ?? 0,
       time: eng && eng.steps ? (eng.steps - 1) * eng.dt : 0,
-      nodes: { ...eng?.currentNodes },
+      nodes: eng ? Object.fromEntries(eng.nodePoints.map((p, i) => [ptToStr(p), eng.x[i]])) : {},
       switches: { ...eng?.switchStates },
     }
     this.notify(changes)

@@ -118,7 +118,10 @@ export function createNetlist(elements: CircuitElement[]) {
     if (isDevice(el)) continue
     const node = pointMap.get(ptToStr(el.p1))!
     probeNodes[el.id] = node
-    if (node >= 0 && netName(el)) nodeNames[node] = netName(el)
+    if (node >= 0 && netName(el)) {
+      nodeNames[node] = netName(el)
+      nodePoints[node] = el.p1
+    }
   }
 
   const branchEls = validEls.filter(el => ['voltage', 'inductor', 'vcvs'].includes(el.type))

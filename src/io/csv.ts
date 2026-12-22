@@ -19,6 +19,7 @@ export function dcCSV(result: DCResult) {
   for (const node of result.nodes) {
     data += csvLine(['节点', node.name, `${node.point.x},${node.point.y}`, node.voltage, null, null])
   }
+  data += csvLine(['节点', 'GND', '参考地', 0, null, null])
   for (const branch of result.branches) {
     data += csvLine([branch.type, branch.name, branch.id, branch.voltage, branch.current, branch.power])
   }

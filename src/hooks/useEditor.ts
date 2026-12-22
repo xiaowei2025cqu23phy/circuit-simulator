@@ -64,6 +64,10 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
     restore(project, preview)
   }
 
+  function rename(title: string) {
+    if (title !== name) history.push({ elements, name: title })
+  }
+
   function go(direction: 'undo' | 'redo') {
     const next = history.go(direction)
     if (!next) return
@@ -120,10 +124,10 @@ export function useEditor(initial: Project, sim: Simulation, notify: (message: s
   }
 
   return {
-    elements, name, ids, select, selection, selected, tool, chooseTool, replace, load, turn, move,
+    elements, name, ids, select, selection, selected, tool, chooseTool, replace, load, rename, turn, move,
     canUndo: history.canUndo, canRedo: history.canRedo, undo: () => go('undo'), redo: () => go('redo'),
     orthogonal, toggleOrthogonal: () => setOrthogonal(v => !v), live, showNodes,
     toggleNodes: () => setShowNodes(v => !v), viewKey, copy, paste, patch, update, remove,
-    endGroup: history.endGroup,
+    endGroup: history.endGroup, fit: () => setViewKey(v => v + 1),
   }
 }

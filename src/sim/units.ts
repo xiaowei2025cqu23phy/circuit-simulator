@@ -21,7 +21,8 @@ export function valueLabel(el: CircuitElement) {
   if (el.type === 'voltage' || el.type === 'current') {
     const wave = el.waveType ?? 'DC'
     const value = wave === 'PULSE' || wave === 'EXP' ? el.v2 : el.value
-    return `${wave} ${format(value, units[el.type])}`
+    const prefix = wave === 'AC' || wave === 'DC' ? wave + ' ' : ''
+    return prefix + format(value, units[el.type])
   }
   if ('value' in el && typeof el.value === 'number') return format(el.value, units[el.type])
   return ''

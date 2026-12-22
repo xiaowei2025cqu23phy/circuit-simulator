@@ -84,8 +84,9 @@ export function measure(trace: Trace, signal: Signal, range: WindowRange, dt: nu
     }
     if (crossings >= 2) frequency = (crossings - 1) / ((last - first) * dt)
   }
+  const mean = sum / count
   return {
-    count, min, max, pp, mean: sum / count, rms: Math.sqrt(square / count),
+    count, min, max, pp, mean: Math.abs(mean) < pp * Number.EPSILON ? 0 : mean, rms: Math.sqrt(square / count),
     frequency, latest: values[(end - 1) % size],
   }
 }
