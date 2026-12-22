@@ -88,6 +88,36 @@ test('电流源扫频以 1 A 注入，输出为跨阻，其他独立源的小信
   close(point.phase, 0)
 })
 
+test('1 pA 流过 1 TΩ 得到 1 V，直流和交流都没有隐含的对地分流', () => {
+  const load = { ...r2, value: 1e12 }
+  const current = { id: 'i', type: 'current', p1: ground, p2: output, value: 1e-12 }
+  const els = [g, current, load]
+  close(branch(analyzeDC(els), 'r2').voltage, 1, 1e-12)
+  const [point] = sweepAC(els, { ...config, input: 'i', output: 'r2' })
+  close(point.magnitude / 1e12, 1, 1e-12)
+  close(point.db, 240)
+})
+
+test('自反馈跨导可单独提供直流通路，开路的独立控制跨导仍报告悬空', () => {
+  const current = { id: 'i', type: 'current', p1: ground, p2: output, value: 0.001 }
+  const gm = { id: 'gm', type: 'vccs', p1: output, p2: ground, cp: output, cn: ground, value: 0.002 }
+  const els = [g, current, gm]
+  close(branch(analyzeDC(els), 'gm').voltage, 0.5)
+  const [point] = sweepAC(els, { ...config, input: 'i', output: 'gm' })
+  close(point.magnitude, 500)
+  assert.throws(() => analyzeDC([g, vin, { ...gm, cp: input }]), /悬空/)
+})
+
+test('短接的输入或输出对原支路无贡献，大信号不抵消高阻节点上的微弱激励', () => {
+  const load = { ...r2, value: 1e12 }
+  const current = { id: 'i', type: 'current', p1: ground, p2: output, value: 1e-12 }
+  const short = { ...current, id: 'short', p1: output, value: 1e6 }
+  const gm = { id: 'gm', type: 'vccs', p1: output, p2: ground, cp: output, cn: output, value: 1e6 }
+  const dc = analyzeDC([g, load, current, short, gm])
+  close(branch(dc, 'r2').voltage, 1, 1e-12)
+  close(branch(dc, 'gm').current, 0)
+})
+
 test('受控电压和电流源的交流传输在整个频带上保持增益和相位', () => {
   for (const p of sweepAC(presets.voltageGain.elements, config)) {
     close(p.magnitude, 3)

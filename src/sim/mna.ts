@@ -3,7 +3,6 @@ import { checkConnectivity, type Connected, type Netlist } from './netlist.ts'
 import { getSourceValue, reached } from './sources.ts'
 import type { Source } from './model.ts'
 
-export const GMIN = 1e-12
 export const DEFAULT_DT = 1e-5
 const DIODE_DROP = 0.7
 const DIODE_ON = 1 / 0.05
@@ -19,6 +18,8 @@ export function switchConductance(type: 'diode' | 'switch', on: boolean) {
 export function stampAdmittance(
   a: Float64Array[], rowP: number, rowN: number, colP: number, colN: number, g: number,
 ) {
+  // 同一网络的两端互相抵消。避免先加再减一个大数时抹去小电导。
+  if (rowP === rowN || colP === colN) return
   if (rowP >= 0 && colP >= 0) a[rowP][colP] += g
   if (rowP >= 0 && colN >= 0) a[rowP][colN] -= g
   if (rowN >= 0 && colP >= 0) a[rowN][colP] -= g
@@ -31,7 +32,6 @@ export function buildMNA(
   devices: Connected[], branches: Connected[], states: States,
 ) {
   const a = zeros(N + M)
-  for (let i = 0; i < N; i++) a[i][i] = GMIN
   for (const el of devices) {
     const { n1, n2 } = el
     let g = 0
@@ -60,7 +60,7 @@ export function buildMNA(
 
 function decompose(net: Netlist, dt: number | null, states: States) {
   const lu = factorLU(buildMNA(net.N, net.M, dt, net.validEls, net.branchEls, states))
-  if (!lu) throw new Error('电路存在非法连接，请检查并联电压源、短路或理想电感回路。')
+  if (!lu) throw new Error('电路矩阵奇异，请检查悬空输出、并联电压源、受控源反馈或理想电感回路。')
   return lu
 }
 
@@ -105,6 +105,7 @@ export function difference(x: Float64Array, a: number, b: number) {
 }
 
 export function inject(b: Float64Array, n1: number, n2: number, value: number) {
+  if (n1 === n2) return
   if (n1 >= 0) b[n1] += value
   if (n2 >= 0) b[n2] -= value
 }

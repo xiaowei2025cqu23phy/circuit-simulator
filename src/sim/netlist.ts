@@ -134,15 +134,24 @@ export function createNetlist(elements: CircuitElement[]) {
   }
 }
 
-/** 独立电流源或受控源的高阻控制端不能为悬空节点提供参考电位。 */
+/**
+ * 分开检查电流通路和电位约束。VCCS 的输出可传导电流，控制端提供
+ * 电压差约束，允许反馈跨导构成等效电阻。具体约束是否独立由 LU 检验。
+ */
 export function checkConnectivity(net: Netlist, dc: boolean) {
   const paths = new DSU()
+  const references = new DSU()
   for (const el of net.validEls) {
-    if (el.type === 'current' || el.type === 'vccs' || (dc && el.type === 'capacitor')) continue
+    if (el.type === 'current' || (dc && el.type === 'capacitor')) continue
+    if (el.type === 'vccs' && (!el.value || el.positive === el.negative || el.n1 === el.n2)) continue
     paths.union(String(el.n1), String(el.n2))
+    if (el.type !== 'vccs') references.union(String(el.n1), String(el.n2))
+    if ((el.type === 'vccs' || el.type === 'vcvs') && el.value) {
+      references.union(String(el.positive), String(el.negative))
+    }
   }
   for (let i = 0; i < net.N; i++) {
-    if (paths.find(String(i)) !== paths.find('-1')) {
+    if (paths.find(String(i)) !== paths.find('-1') || references.find(String(i)) !== references.find('-1')) {
       const detail = dc ? '直流下电容开路，请补充直流通路。' : '请检查接地、负载和控制端连线。'
       throw new Error(`悬空节点 ${net.nodeNames[i]}（${ptToStr(net.nodePoints[i])}）。${detail}`)
     }

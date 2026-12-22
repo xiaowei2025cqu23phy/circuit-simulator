@@ -47,6 +47,16 @@ test('受控源输出可浮动，控制端交换符号，经过拐点的导线�
   close(readProbe(eng, 'dep').v, -8)
 })
 
+test('VCCS 反馈能确定输出电位，反馈恰好抵消负载时检测奇异矩阵', () => {
+  const current = { id: 'i', type: 'current', p1: gnd, p2: out, value: 0.003 }
+  const gm = { ...dependent('vccs', 0.001), cp: out, cn: gnd }
+  const eng = compileCircuit([ground, current, gm])
+  stepEngine(eng)
+  close(readProbe(eng, 'dep').v, 3)
+  close(readProbe(eng, 'dep').i, 0.003)
+  assert.throws(() => compileCircuit([ground, current, load, { ...gm, value: -0.001 }]), /非法|奇异/)
+})
+
 test('导入受控源保留四个引脚，缺少控制脚的记录丢弃，悬空输入有明确提示', () => {
   const source = dependent('vcvs', 0)
   const { elements, dropped } = sanitizeElements([source, { ...source, cp: null }])
