@@ -64,8 +64,7 @@ function decompose(net: Netlist, dt: number | null, states: States) {
   return lu
 }
 
-export function createSystem(net: Netlist, dt: number | null) {
-  checkConnectivity(net, dt === null)
+export function initialStates(net: Netlist) {
   const switchStates: States = Object.create(null)
   const timed: Connected[] = [], diodes: Connected[] = []
   for (const el of net.validEls) {
@@ -78,6 +77,12 @@ export function createSystem(net: Netlist, dt: number | null) {
       switchStates[el.id] = false
     }
   }
+  return { switchStates, timed, diodes }
+}
+
+export function createSystem(net: Netlist, dt: number | null) {
+  checkConnectivity(net, dt === null)
+  const { switchStates, timed, diodes } = initialStates(net)
   return {
     ...net, dt, switchStates, timed, diodes, needsMatrixRebuild: false,
     lu: decompose(net, dt, switchStates),

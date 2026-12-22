@@ -120,5 +120,44 @@ export const PREDEFINED_CIRCUITS: Record<string, Preset> = {
       { "id": "w5", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 140, "y": 360 } },
       { "id": "g1", "type": "ground", "p1": { "x": 260, "y": 360 }, "p2": { "x": 260, "y": 360 } }
     ]
-  }
-};
+  },
+  lowpass: {
+    name: 'RC 低通滤波器',
+    description: '1 kΩ 与 1 µF，截止频率约 159.15 Hz。对 VOUT 扫频可读出 −3.01 dB 和 −45°。',
+    elements: [
+      { id: 'v1', type: 'voltage', name: 'VIN', p1: { x: 120, y: 180 }, p2: { x: 120, y: 320 }, waveType: 'AC', value: 5, freq: 100 },
+      { id: 'r1', type: 'resistor', name: 'R1', p1: { x: 120, y: 180 }, p2: { x: 280, y: 180 }, value: 1000 },
+      { id: 'w1', type: 'wire', p1: { x: 280, y: 180 }, p2: { x: 400, y: 180 } },
+      { id: 'c1', type: 'capacitor', name: 'C1', p1: { x: 400, y: 180 }, p2: { x: 400, y: 320 }, value: 1e-6 },
+      { id: 'w2', type: 'wire', p1: { x: 120, y: 320 }, p2: { x: 400, y: 320 } },
+      { id: 'g1', type: 'ground', p1: { x: 260, y: 320 } },
+      { id: 't1', type: 'terminal', name: 'VOUT', p1: { x: 400, y: 180 } },
+    ],
+  },
+  voltageGain: {
+    name: '压控电压放大器',
+    description: 'E1 的电压增益为 3，1 V 峰值正弦输入，负载两端得到 3 V 峰值。',
+    elements: controlledExample('vcvs', 3),
+  },
+  transconductance: {
+    name: '压控电流源与负载',
+    description: 'G1 的跨导为 2 mS，1 kΩ 负载上的输出电压与输入反相，幅值为输入的 2 倍。',
+    elements: controlledExample('vccs', 0.002),
+  },
+}
+
+function controlledExample(type: 'vcvs' | 'vccs', value: number): CircuitElement[] {
+  return [
+    { id: 'v1', type: 'voltage', name: 'VIN', p1: { x: 80, y: 160 }, p2: { x: 80, y: 320 }, waveType: 'AC', value: 1, freq: 100 },
+    { id: 'w1', type: 'wire', p1: { x: 80, y: 160 }, p2: { x: 200, y: 160 } },
+    { id: 'w2', type: 'wire', p1: { x: 80, y: 320 }, p2: { x: 440, y: 320 } },
+    {
+      id: 'dep', name: type === 'vcvs' ? 'E1' : 'G1', type, value,
+      cp: { x: 200, y: 160 }, cn: { x: 200, y: 320 }, p1: { x: 300, y: 160 }, p2: { x: 300, y: 320 },
+    },
+    { id: 'w3', type: 'wire', p1: { x: 300, y: 160 }, p2: { x: 440, y: 160 } },
+    { id: 'r1', type: 'resistor', name: 'RL', p1: { x: 440, y: 160 }, p2: { x: 440, y: 320 }, value: 1000 },
+    { id: 't1', type: 'terminal', name: 'VOUT', p1: { x: 440, y: 160 } },
+    { id: 'g1', type: 'ground', p1: { x: 240, y: 320 } },
+  ]
+}
