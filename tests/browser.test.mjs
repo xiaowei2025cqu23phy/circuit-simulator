@@ -229,6 +229,22 @@ test('全部内置示例在生产页面预览和运行，四端源可编辑', as
   }
 })
 
+test('直流分压器的工作点表格和 CSV 给出相同的电压、电流与功率方向', async t => {
+  const p = await workbench(t)
+  await click(p, '工程管理')
+  await p.locator('[data-preset="divider"]').click()
+  await click(p, '电路分析')
+  const row = p.locator('.result-table tr').filter({ hasText: 'VOUT' })
+  assert.equal(await row.locator('td').last().innerText(), '4 V')
+  const source = p.locator('.result-table tr').filter({ hasText: 'VIN' }).last()
+  assert.deepEqual(await source.locator('td').allInnerTexts(), ['12 V', '-4 mA', '-48 mW'])
+  const lines = (await download(p, '导出 CSV')).split('\r\n')
+  const [, , , volts, amps, watts] = lines.find(x => x.startsWith('voltage,VIN,')).split(',').map(Number)
+  assert.equal(volts, 12)
+  assert.ok(Math.abs(amps + 0.004) < 1e-10)
+  assert.ok(Math.abs(watts + 0.048) < 1e-9)
+})
+
 test('分析线程提供直流表格、可调整的扫频与可读 CSV', async t => {
   const p = await workbench(t)
   await click(p, '电路分析')

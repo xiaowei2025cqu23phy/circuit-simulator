@@ -101,7 +101,7 @@ export const PREDEFINED_CIRCUITS: Record<string, Preset> = {
       { "id": "l1", "name": "L_LOAD", "type": "inductor", "p1": { "x": 360, "y": 260 }, "p2": { "x": 360, "y": 360 }, "value": 0.1 },
       { "id": "t1", "name": "V_KICK", "type": "terminal", "p1": { "x": 360, "y": 260 }, "p2": { "x": 360, "y": 260 } },
       { "id": "w3", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 140, "y": 360 } },
-      { "id": "g1", "type": "ground", "p1": { "x": 250, "y": 360 }, "p2": { "x": 250, "y": 360 } }
+      { "id": "g1", "type": "ground", "p1": { "x": 260, "y": 360 }, "p2": { "x": 260, "y": 360 } }
     ]
   },
   freewheel: {
@@ -120,6 +120,19 @@ export const PREDEFINED_CIRCUITS: Record<string, Preset> = {
       { "id": "w5", "type": "wire", "p1": { "x": 360, "y": 360 }, "p2": { "x": 140, "y": 360 } },
       { "id": "g1", "type": "ground", "p1": { "x": 260, "y": 360 }, "p2": { "x": 260, "y": 360 } }
     ]
+  },
+  divider: {
+    name: '直流电阻分压器',
+    description: '12 V 电源接 2 kΩ 和 1 kΩ 串联电阻。打开直流工作点，核对 VOUT 为 4 V、支路电流为 4 mA。',
+    elements: [
+      { id: 'v1', type: 'voltage', name: 'VIN', p1: { x: 120, y: 180 }, p2: { x: 120, y: 320 }, waveType: 'DC', value: 12 },
+      { id: 'r1', type: 'resistor', name: 'R1', p1: { x: 120, y: 180 }, p2: { x: 280, y: 180 }, value: 2000 },
+      { id: 'w1', type: 'wire', p1: { x: 280, y: 180 }, p2: { x: 400, y: 180 } },
+      { id: 'r2', type: 'resistor', name: 'R2', p1: { x: 400, y: 180 }, p2: { x: 400, y: 320 }, value: 1000 },
+      { id: 'w2', type: 'wire', p1: { x: 120, y: 320 }, p2: { x: 400, y: 320 } },
+      { id: 'g1', type: 'ground', p1: { x: 260, y: 320 } },
+      { id: 't1', type: 'terminal', name: 'VOUT', p1: { x: 400, y: 180 } },
+    ],
   },
   lowpass: {
     name: 'RC 低通滤波器',

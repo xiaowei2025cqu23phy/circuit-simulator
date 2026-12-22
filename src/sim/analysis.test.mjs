@@ -26,6 +26,20 @@ test('直流工作点满足分压关系与功率守恒，解算不修改画布',
   close(dc.branches.reduce((sum, b) => sum + b.power, 0), 0)
 })
 
+test('分压教学电路在工作点输出 4 V，交流电压增益为三分之一', () => {
+  const els = presets.divider.elements
+  const dc = analyzeDC(els)
+  close(dc.nodes.find(n => n.name === 'VOUT').voltage, 4)
+  close(branch(dc, 'v1').power, -0.048)
+  close(branch(dc, 'r1').current, 0.004)
+  close(branch(dc, 'r1').power, 0.032)
+  close(branch(dc, 'r2').power, 0.016)
+  for (const p of sweepAC(els, config)) {
+    close(p.magnitude, 1 / 3)
+    close(p.phase, 0)
+  }
+})
+
 test('直流工作点中电容开路，电感短路，周期源只保留偏置', () => {
   const bias = { ...vin, waveType: 'AC', offset: 2, phase: 90 }
   const open = analyzeDC([g, bias, r1, { ...r2, type: 'capacitor', value: 1e-6 }])
